@@ -101,6 +101,9 @@ body.fullscreen .shell .sticky-bottom { bottom: calc(16px + env(safe-area-inset-
 .flashcard .front { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); }
 .flashcard .front .q-sub { color: rgba(255, 255, 255, .8); }
 .flashcard .back { transform: rotateY(180deg); }
+.flashcard:has(.card-example) { min-height: 290px; }
+.flashcard .card-example { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--separator, rgba(0,0,0,.08)); width: 100%; font-size: 17px; line-height: 1.45; color: var(--label-2, inherit); font-style: italic; text-align: center; }
+.card-tools { display: flex; gap: 10px; justify-content: center; align-items: center; }
 .flashcard.flipped .front { transform: rotateY(-180deg); }
 .flashcard.flipped .back { transform: rotateY(0); }
 

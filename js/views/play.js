@@ -113,14 +113,20 @@ function renderItem(item, activity, saved, answered) {
     const card = h('button', { type: 'button', class: 'flashcard', 'data-flip': '' },
       h('div', { class: 'face front' }, h('span', { class: 'q-main', lang: 'de' }, item.front), h('span', { class: 'q-sub' }, t('play.flip'))),
       h('div', { class: 'face back' }, h('span', { class: 'q-sub', lang: 'de' }, item.front), h('span', { class: 'q-main' }, back?.text || ''),
-        back?.fallback && back.lang ? chip(t('lang.' + back.lang)) : null));
+        back?.fallback && back.lang ? chip(t('lang.' + back.lang)) : null,
+        item.example ? h('span', { class: 'card-example', lang: 'de' }, item.example) : null));
     const actions = h('div', { class: 'two', hidden: true },
       h('button', { type: 'button', class: 'bad', 'data-grade': 'no', onclick: () => { lock(); answered(false); } }, ico('xmark', 20, 2.4), t('play.dontKnow')),
       h('button', { type: 'button', class: 'good', 'data-grade': 'yes', onclick: () => { lock(); answered(true); } }, ico('check', 20, 2.4), t('play.know')));
     const lock = () => actions.querySelectorAll('button').forEach((b) => (b.disabled = true));
-    card.onclick = () => { card.classList.toggle('flipped'); actions.hidden = false; };
+    card.onclick = () => {
+      card.classList.toggle('flipped'); actions.hidden = false;
+      const ex = wrap.querySelector('[data-say-example]'); if (ex) ex.hidden = false;
+    };
     put(wrap, 'append', card,
-      h('div', { class: 'center' }, h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Vorlesen', onclick: () => speak(item.front) }, ico('speaker', 20, 2))),
+      h('div', { class: 'center card-tools' },
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Vorlesen', onclick: () => speak(item.front) }, ico('speaker', 20, 2)),
+        item.example ? h('button', { type: 'button', class: 'secondary small-btn', hidden: true, 'data-say-example': '', onclick: () => speak(item.example) }, ico('bubble', 18, 2), t('play.example')) : null),
       actions);
   }
 
