@@ -6,6 +6,7 @@ import { t, tr } from '../i18n.js';
 import { h, go, put, chip, group, row, segmented, barMeter, iconTile, ico, backLink, pageHeader } from '../ui.js';
 import { loadCourse, loadUnit, hasItems, unitHasContent } from '../content.js';
 import { avatarButton, rewardPills } from './common.js';
+import { backHref, backTitle } from '../nav.js';
 
 const TYPE = {
   vocab: ['textformat', 'var(--blue)'],
@@ -20,7 +21,7 @@ const TYPE = {
 export const typeTile = (type, size = 34) => iconTile(...(TYPE[type] || ['circle', 'var(--gray)']), size);
 export const typeIconName = (type) => (TYPE[type] || ['circle'])[0];
 
-const enrolledIn = (id) => { const e = S.enrollment(id); return e && !e.hidden; };
+const enrolledIn = (id) => S.isActive(id);
 
 function unitStats(courseId, unit) {
   const pr = S.progress(courseId);
@@ -42,24 +43,24 @@ export async function renderCourseHome(root, id) {
   const pos = S.progress(id).pos;
 
   put(root, 'append',
-    pageHeader(tr(reg.title), { sub: tr(reg.desc), leading: backLink('#/courses', t('nav.courses')), trailing: avatarButton() }),
+    pageHeader(tr(reg.title), { sub: tr(reg.desc), leading: backLink(backHref(reg), backTitle(reg)), trailing: avatarButton() }),
     rewardPills(),
     enrolled && pos?.activityId
       ? h('button', { type: 'button', class: 'primary big', 'data-continue': id, onclick: () => go(`#/play/${id}/${pos.unitId}/${pos.activityId}`) },
           ico('play', 18, 2.2), t('common.continue'), h('span', { class: 'btn-sub' }, pos.activityTitle))
       : null,
-    !enrolled ? h('button', { type: 'button', class: 'primary big', 'data-add': id, onclick: () => S.addCourse(id, { level: startLevel }) }, ico('plus', 18, 2.4), t('common.add')) : null,
-    enrolled ? group(t('course.startLevel'), [h('div', { class: 'seg-row' },
+    !enrolled ? h('button', { type: 'button', class: 'primary big', 'data-add': id, onclick: () => { if (reg.parent) S.addCourse(reg.parent); S.addCourse(id, { level: startLevel }); } }, ico('plus', 18, 2.4), t('common.add')) : null,
+    enrolled && c.stageMode !== 'topics' ? group(t('course.startLevel'), [h('div', { class: 'seg-row' },
       segmented(levels.map((s) => [s.id, s.code]), startLevel,
         (v) => { S.setCourseMeta(id, { level: v }); go(`#/s/${id}/stage/${v}`); }, 'data-level'))]) : null,
     tracks.length ? group(t('course.tracks'), tracks.map((s) => row({
       icon: iconTile(s.icon || 'bubble', 'var(--pink)', 40), title: tr(s.title),
       sub: t('course.unitsCount', { n: s.units.length }), chev: true, href: `#/s/${id}/stage/${s.id}`, attrs: { 'data-stage': s.id },
     }))) : null,
-    group(t('course.route'), levels.map((s) => row({
+    group(t(c.stageMode === 'topics' ? 'course.topics' : 'course.route'), levels.map((s) => row({
       icon: codeTile(s.code), title: tr(s.title),
       sub: s.units.length ? t('course.unitsCount', { n: s.units.length }) : t('common.pending'),
-      detail: s.id === startLevel ? chip(t('course.startLevel'), 'accent') : null,
+      detail: s.id === startLevel && c.stageMode !== 'topics' ? chip(t('course.startLevel'), 'accent') : null,
       chev: true, href: `#/s/${id}/stage/${s.id}`, cls: s.id === startLevel ? 'current-stage' : '', attrs: { 'data-stage': s.id },
     }))),
     c.themes?.length ? group(t('course.themes'), [h('div', { class: 'row chips' }, c.themes.map((th) => chip(tr(th.title))))]) : null,

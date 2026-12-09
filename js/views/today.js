@@ -26,8 +26,8 @@ export function renderToday(root) {
   const enr = S.enrollments();
   const mine = visibleCourses().filter((c) => enr[c.id] && !enr[c.id].hidden);
   const recentId = S.recentCourseId();
-  const recent = recentId && enr[recentId] && !enr[recentId].hidden && !course(recentId)?.hidden ? course(recentId) : null;
-  const wrongCount = mine.filter((c) => c.kind === 'structured').reduce((n, c) => n + S.openWrong(c.id).length, 0) + matheWrongCount();
+  const recent = recentId && S.isActive(recentId) && !course(recentId)?.hidden ? course(recentId) : null;
+  const wrongCount = S.activeCourses().filter((c) => c.kind === 'structured').reduce((n, c) => n + S.openWrong(c.id).length, 0) + matheWrongCount();
   const date = new Date().toLocaleDateString(LOCALE[getLang()], { weekday: 'long', day: 'numeric', month: 'long' });
 
   put(root, 'append',

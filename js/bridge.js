@@ -1,6 +1,7 @@
 // Brücke für eingebaute Apps (apps/artikel, apps/latein):
 // liefert das aktuelle Familienprofil und die entschlüsselten Inhalte,
 // und merkt sich in der Familien-App, dass dieser Kurs zuletzt geöffnet wurde.
+import { course } from './registry.js';
 import * as S from './store.js';
 import * as V from './vault.js';
 
@@ -15,8 +16,8 @@ export async function enter(courseId) {
     return new Promise(() => {});
   }
   if (!S.current()) { location.replace(FAMILY_HOME); return new Promise(() => {}); }
-  const e = S.enrollment(courseId);
-  if (!e || e.hidden) S.addCourse(courseId);
+  // Kurs (bzw. seine Kategorie: 4. / 6. Klasse) hinzufügen, falls noch nicht geschehen
+  if (!S.isActive(courseId)) S.addCourse(course(courseId)?.parent || courseId);
   S.touchCourse(courseId);
   S.save(true);
   const p = S.current();

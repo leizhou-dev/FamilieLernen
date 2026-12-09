@@ -335,8 +335,7 @@ export async function renderPlay(root, courseId, unitId, activityId, query) {
 /* ---------- 复习 ---------- */
 export async function collectReview(mode) {
   const out = [];
-  for (const [cid, e] of Object.entries(S.enrollments())) {
-    if (e.hidden || course(cid)?.kind !== 'structured') continue;
+  for (const cid of S.activeCourses().filter((c) => c.kind === 'structured').map((c) => c.id)) {
     const pr = S.progress(cid);
     const refs = mode === 'fav' ? Object.entries(pr.fav).map(([id, f]) => ({ id, ...f })) : S.openWrong(cid);
     const found = await findItems(cid, refs);

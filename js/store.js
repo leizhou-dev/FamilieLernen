@@ -1,4 +1,5 @@
 // 本地存储：档案、选课、学习记录（按 档案 × 课程 隔离）
+import { course, COURSES } from './registry.js';
 // 内容（content/）与进度（这里）分开保存；进度只引用稳定编号。
 
 const KEY = 'familienlernen.v1';
@@ -38,6 +39,17 @@ function migrate(s) {
     const used = (id) => Object.keys(s.enroll[id] || {}).length || Object.keys(s.progress[id] || {}).length;
     s.profiles = (s.profiles || []).filter((p) => !(DEF.has(p.name) && !used(p.id) && !hasEmbeddedProgress(p.id)));
     s.noDefaults = true;
+  }
+  // 课程按分类（年级 / 成人）整理：已经加过的课程，自动加上它所属的分类
+  if (!s.gradesMigrated) {
+    for (const enr of Object.values(s.enroll)) {
+      for (const [cid, e] of Object.entries(enr)) {
+        const parent = course(cid)?.parent;
+        if (!parent || enr[parent]) continue;
+        enr[parent] = { addedAt: e.addedAt || Date.now(), lastAt: e.lastAt || 0, hidden: !!e.hidden, meta: {} };
+      }
+    }
+    s.gradesMigrated = true;
   }
   return s;
 }
@@ -132,12 +144,30 @@ export function setCourseMeta(courseId, patch, pid = current().id) {
   const e = enrollOf(pid)[courseId];
   if (e) { Object.assign(e.meta ||= {}, patch); save(); }
 }
+/** 课程是否「已加入」：自己加过，或所属分类加过 */
+export function isActive(courseId, pid = current()?.id) {
+  const enr = enrollOf(pid);
+  const parent = course(courseId)?.parent;
+  if (parent && enr[parent] && !enr[parent].hidden) return true;
+  return !!(enr[courseId] && !enr[courseId].hidden);
+}
+/** 当前档案可学习的课程（不含分类） */
+export const activeCourses = (pid = current()?.id) => COURSES.filter((c) => c.kind !== 'grade' && !c.hidden && isActive(c.id, pid));
+
 export function touchCourse(courseId, pid = current().id) {
-  const e = enrollOf(pid)[courseId];
-  if (e) { e.lastAt = now(); save(true); }
+  const enr = enrollOf(pid);
+  const parent = course(courseId)?.parent;
+  // 分类下的课程第一次打开时也记一条，用于「继续上次」
+  if (!enr[courseId] && parent && enr[parent]) enr[courseId] = { addedAt: now(), lastAt: 0, hidden: false, meta: {} };
+  const e = enr[courseId];
+  if (e) { e.lastAt = now(); e.hidden = false; }
+  if (parent && enr[parent]) enr[parent].lastAt = now();
+  if (e) save(true);
 }
 export function recentCourseId(pid = current().id) {
-  const list = Object.entries(enrollOf(pid)).filter(([, e]) => !e.hidden && e.lastAt).sort((a, b) => b[1].lastAt - a[1].lastAt);
+  const list = Object.entries(enrollOf(pid))
+    .filter(([id, e]) => e.lastAt && course(id) && course(id).kind !== 'grade' && isActive(id, pid))
+    .sort((a, b) => b[1].lastAt - a[1].lastAt);
   return list[0]?.[0] || null;
 }
 
@@ -206,7 +236,9 @@ export function dayKey(t = Date.now()) {
 }
 function rewardsOf(pid) {
   const all = (state.rewards ||= {});
-  return (all[pid] ||= { stars: 0, days: {}, byCourse: {}, seeded: {} });
+  const r = (all[pid] ||= { stars: 0, days: {}, byCourse: {}, seeded: {} });
+  r.days ||= {}; r.byCourse ||= {}; r.seeded ||= {}; r.stars ||= 0;
+  return r;
 }
 export function markDay(courseId, pid = current()?.id) {
   if (!pid) return;

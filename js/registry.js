@@ -7,10 +7,14 @@
 //   'structured' —— 内置课程，使用「级别/阶段 → 单元 → 活动 → 题目」引擎
 //   'mac'        —— 需要 Mac 的工具，打开方式待确认
 //   'planned'    —— 预留占位，暂不可添加
+//   'grade'      —— 分类（年级 / 成人）：下面按科目列出课程。课程用 parent 指向所属分类；
+//                   课程的 id 不变，所以星星、天数和学习记录都保留。
 
 export const COURSES = [
   {
     id: 'artikel',
+    parent: 'klasse4',
+    subject: 'deutsch',
     kind: 'embedded',
     icon: 'books',
     color: '#34c759',
@@ -32,6 +36,8 @@ export const COURSES = [
   },
   {
     id: 'latein',
+    parent: 'klasse6',
+    subject: 'latein',
     kind: 'embedded',
     icon: 'scroll',
     color: '#b23a22',
@@ -48,6 +54,8 @@ export const COURSES = [
   },
   {
     id: 'deutsch',
+    parent: 'erwachsene',
+    subject: 'deutsch',
     kind: 'structured',
     icon: 'graduation',
     color: '#5856d6',
@@ -83,6 +91,8 @@ export const COURSES = [
   },
   {
     id: 'mathe',
+    parent: 'klasse4',
+    subject: 'mathe',
     kind: 'mathe',
     icon: 'plusminus',
     color: '#0a84ff',
@@ -97,16 +107,71 @@ export const COURSES = [
     },
   },
   {
-    id: 'hsu',
-    kind: 'planned',
-    icon: 'globe',
-    color: '#30b0c7',
-    title: { zh: 'HSU', en: 'HSU', de: 'HSU' },
-    desc: { zh: '预留：Heimat- und Sachunterricht', en: 'Planned: Heimat- und Sachunterricht', de: 'Geplant: Heimat- und Sachunterricht' },
+    id: 'deutsch4',
+    parent: 'klasse4',
+    subject: 'deutsch',
+    kind: 'structured',
+    icon: 'pencil',
+    color: '#ff9500',
+    lang: 'de',
+    audience: 'kids',
+    title: { zh: 'Deutsch 4 年级', en: 'Deutsch Year 4', de: 'Deutsch Klasse 4' },
+    desc: {
+      zh: '按学校 Probe 复习：句子成分、第三/四格、冠词变化、s/ss/ß、时态与改错',
+      en: 'Probe revision: parts of the sentence, dative/accusative, articles, s/ss/ß, tenses, finding mistakes',
+      de: 'Probe-Training: Satzglieder, 3. und 4. Fall, Artikel, s/ss/ß, Zeitformen, Fehler finden',
+    },
+    content: 'deutsch4/course.json',
+  },
+  /* ---------- 分类：年级 / 成人 ---------- */
+  {
+    id: 'klasse4',
+    kind: 'grade',
+    icon: 'books',
+    color: '#34c759',
+    audience: 'kids',
+    title: { zh: '4 年级', en: 'Year 4', de: '4. Klasse' },
+    desc: { zh: 'Deutsch · Mathe · HSU', en: 'Deutsch · Mathe · HSU', de: 'Deutsch · Mathe · HSU' },
+    subjects: [
+      { id: 'deutsch', icon: 'textformat', title: { zh: 'Deutsch', en: 'Deutsch', de: 'Deutsch' }, courses: ['deutsch4', 'artikel'] },
+      { id: 'mathe', icon: 'plusminus', title: { zh: 'Mathe', en: 'Mathe', de: 'Mathe' }, courses: ['mathe'] },
+      { id: 'hsu', icon: 'globe', title: { zh: 'HSU', en: 'HSU', de: 'HSU' }, courses: [] },
+    ],
+  },
+  {
+    id: 'klasse6',
+    kind: 'grade',
+    icon: 'graduation',
+    color: '#b23a22',
+    audience: 'kids',
+    title: { zh: '6 年级', en: 'Year 6', de: '6. Klasse' },
+    desc: { zh: 'Deutsch · Mathe · English · Latein', en: 'Deutsch · Mathe · English · Latein', de: 'Deutsch · Mathe · English · Latein' },
+    subjects: [
+      { id: 'deutsch', icon: 'textformat', title: { zh: 'Deutsch', en: 'Deutsch', de: 'Deutsch' }, courses: [] },
+      { id: 'mathe', icon: 'plusminus', title: { zh: 'Mathe', en: 'Mathe', de: 'Mathe' }, courses: [] },
+      { id: 'english', icon: 'bubble', title: { zh: 'English', en: 'English', de: 'Englisch' }, courses: [] },
+      { id: 'latein', icon: 'scroll', title: { zh: 'Latein', en: 'Latin', de: 'Latein' }, courses: ['latein'] },
+    ],
+  },
+  {
+    id: 'erwachsene',
+    kind: 'grade',
+    icon: 'person',
+    color: '#5856d6',
+    audience: 'adult',
+    title: { zh: '成人', en: 'Adults', de: 'Erwachsene' },
+    desc: { zh: '德语 A1–B2', en: 'German A1–B2', de: 'Deutsch A1–B2' },
+    subjects: [
+      { id: 'deutsch', icon: 'textformat', title: { zh: '德语', en: 'German', de: 'Deutsch' }, courses: ['deutsch'] },
+    ],
   },
 ];
 
 export const course = (id) => COURSES.find((c) => c.id === id);
-/** 界面上显示的课程（hidden: true 的课程保留配置但不显示） */
-export const visibleCourses = () => COURSES.filter((c) => !c.hidden);
+/** 课程列表最上层显示的条目：分类（年级 / 成人）和没有分类的课程；hidden 的保留配置但不显示 */
+export const visibleCourses = () => COURSES.filter((c) => !c.hidden && !c.parent);
+/** 所有可学习的课程（不含分类本身） */
+export const leafCourses = () => COURSES.filter((c) => !c.hidden && c.kind !== 'grade');
+export const parentOf = (c) => (c?.parent ? course(c.parent) : null);
+export const childrenOf = (gradeId) => COURSES.filter((c) => c.parent === gradeId && !c.hidden);
 export const addable = (c) => c.kind !== 'planned';

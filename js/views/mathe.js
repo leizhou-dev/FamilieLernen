@@ -34,17 +34,17 @@ function saveResult(item, res, { review = false, hints = 0 } = {}) {
   S.touchCourse('mathe');
   S.save(true);
 }
-export const matheWrongCount = () => (S.enrollment('mathe') && !S.enrollment('mathe').hidden ? Object.keys(M().wrong).length : 0);
+export const matheWrongCount = () => (S.isActive('mathe') ? Object.keys(M().wrong).length : 0);
 
 /* ---------- Startseite ---------- */
 export function renderMatheHome(root) {
   const reg = course('mathe');
-  if (!S.enrollment('mathe') || S.enrollment('mathe').hidden) S.addCourse('mathe');
+  if (!S.isActive('mathe')) S.addCourse('klasse4');
   const m = M();
   const wrongN = Object.keys(m.wrong).length;
   const focus = topTags(3);
   put(root, 'append',
-    pageHeader(tr(reg.title), { sub: t('m.sub'), leading: backLink('#/courses', t('nav.courses')), trailing: avatarButton() }),
+    pageHeader(tr(reg.title), { sub: t('m.sub'), leading: backLink('#/course/klasse4', tr(course('klasse4').title)), trailing: avatarButton() }),
     rewardPills(),
     h('div', { class: 'widget-grid' },
       widget({ hero: true, icon: 'sparkles', title: t('m.mix'), sub: t('m.mixSub'), cta: t('common.start'), href: '#/mathe/play/mix', attr: 'mix' }),
