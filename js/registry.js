@@ -123,6 +123,23 @@ export const COURSES = [
     },
     content: 'deutsch4/course.json',
   },
+  {
+    id: 'hsu4',
+    parent: 'klasse4',
+    subject: 'hsu',
+    kind: 'structured',
+    icon: 'globe',
+    color: '#30b0c7',
+    lang: 'de',
+    audience: 'kids',
+    title: { zh: 'HSU 4 年级', en: 'HSU Year 4', de: 'HSU Klasse 4' },
+    desc: {
+      zh: '三个主题：Wasser（水）、Bayern（巴伐利亚）、Fahrrad（自行车）',
+      en: 'Three topics: Water, Bavaria, Bicycle',
+      de: 'Drei Themen: Wasser, Bayern, Fahrrad',
+    },
+    content: 'hsu4/course.json',
+  },
   /* ---------- 分类：年级 / 成人 ---------- */
   {
     id: 'klasse4',
@@ -135,7 +152,7 @@ export const COURSES = [
     subjects: [
       { id: 'deutsch', icon: 'textformat', title: { zh: 'Deutsch', en: 'Deutsch', de: 'Deutsch' }, courses: ['deutsch4', 'artikel'] },
       { id: 'mathe', icon: 'plusminus', title: { zh: 'Mathe', en: 'Mathe', de: 'Mathe' }, courses: ['mathe'] },
-      { id: 'hsu', icon: 'globe', title: { zh: 'HSU', en: 'HSU', de: 'HSU' }, courses: [] },
+      { id: 'hsu', icon: 'globe', title: { zh: 'HSU', en: 'HSU', de: 'HSU' }, courses: ['hsu4'] },
     ],
   },
   {
