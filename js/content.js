@@ -1,16 +1,25 @@
 // 结构化课程内容加载（只读，来自解密后的 content.enc.json）。进度不写在这里。
 import { course as regCourse } from './registry.js';
 import { file, hasFile } from './vault.js';
+import { virtualStage, template } from './ai.js';
 
 const courseCache = new Map();
 const unitCache = new Map();
 
+/** 有 AI 模板的课程：每次都把本设备的 AI 练习作为最后一个主题挂上 */
 export async function loadCourse(id) {
+  const c = await loadBase(id);
+  if (!c.aiEnabled) return c;
+  return { ...c, stages: [...c.stages.filter((s) => s.kind !== 'ai'), virtualStage(id)] };
+}
+
+async function loadBase(id) {
   if (courseCache.has(id)) return courseCache.get(id);
   const reg = regCourse(id);
   const p = Promise.resolve().then(() => {
     const c = file(reg.content);
     c._base = reg.content.replace(/[^/]+$/, '');
+    c.aiEnabled = !!template(c);
     return c;
   });
   courseCache.set(id, p);
@@ -20,7 +29,7 @@ export async function loadCourse(id) {
 /** 返回带 activities 的单元；无内容文件时 activities = [] */
 export async function loadUnit(courseId, unitId) {
   const key = courseId + '/' + unitId;
-  if (unitCache.has(key)) return unitCache.get(key);
+  if (unitCache.has(key) && !unitId.startsWith('ai-')) return unitCache.get(key);
   const p = (async () => {
     const c = await loadCourse(courseId);
     const { unit, stage } = findUnit(c, unitId) || {};

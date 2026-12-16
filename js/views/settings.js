@@ -5,6 +5,7 @@ import { h, go, put, sheet, avatar, confirmBox, toast, group, row, segmented, ic
 import { header } from './common.js';
 import { lock } from '../vault.js';
 import * as IMP from '../importer.js';
+import { aiSettingsGroup } from './ai.js';
 
 export const APP_VERSION = '0.2.0';
 
@@ -83,6 +84,7 @@ export function renderSettings(root) {
       icon: iconTile('download', 'var(--teal)', 30), title: t('imp.oneClick'), chev: true, cls: 'row-accent',
       attrs: { 'data-import': '' }, onClick: openImport,
     })], t('imp.sub')),
+    aiSettingsGroup(),
     group(t('settings.security'), [row({
       icon: iconTile('lock', 'var(--gray)', 30), title: t('settings.lock'), cls: 'row-accent', attrs: { 'data-lock': '' },
       onClick: async () => { if (await confirmBox(t('settings.lockConfirm'), { okText: t('settings.lock') })) { lock(); location.reload(); } },

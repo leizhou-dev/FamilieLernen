@@ -7,6 +7,7 @@ import { h, go, put, chip, group, row, segmented, barMeter, iconTile, ico, backL
 import { loadCourse, loadUnit, hasItems, unitHasContent } from '../content.js';
 import { avatarButton, rewardPills } from './common.js';
 import { backHref, backTitle } from '../nav.js';
+import { aiEntry } from './ai.js';
 
 const TYPE = {
   vocab: ['textformat', 'var(--blue)'],
@@ -36,7 +37,7 @@ export async function renderCourseHome(root, id) {
   const reg = course(id);
   const c = await loadCourse(id);
   const enrolled = enrolledIn(id);
-  const levels = c.stages.filter((s) => s.kind !== 'track');
+  const levels = c.stages.filter((s) => s.kind !== 'track' && s.kind !== 'ai');
   const tracks = c.stages.filter((s) => s.kind === 'track');
   const saved = S.enrollment(id)?.meta?.level;
   const startLevel = levels.some((s) => s.id === saved) ? saved : levels[0].id;
@@ -63,12 +64,14 @@ export async function renderCourseHome(root, id) {
       detail: s.id === startLevel && c.stageMode !== 'topics' ? chip(t('course.startLevel'), 'accent') : null,
       chev: true, href: `#/s/${id}/stage/${s.id}`, cls: s.id === startLevel ? 'current-stage' : '', attrs: { 'data-stage': s.id },
     }))),
+    enrolled ? aiEntry(id, c) : null,
     c.themes?.length ? group(t('course.themes'), [h('div', { class: 'row chips' }, c.themes.map((th) => chip(tr(th.title))))]) : null,
   );
 }
 
 export async function renderStage(root, id, stageId) {
   const c = await loadCourse(id);
+  if (stageId === 'ai') return go(`#/ai/${id}`);
   const stage = c.stages.find((s) => s.id === stageId);
   if (!stage) return go(`#/s/${id}`);
   const isTrack = stage.kind === 'track';

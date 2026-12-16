@@ -225,3 +225,20 @@ body.fullscreen .shell .sticky-bottom { bottom: calc(16px + env(safe-area-inset-
 .result .reward-pills { justify-content: center; margin: 8px 0 0; }
 .reward-line { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .fb-title .star-gain { margin-left: auto; font-size: 14px; }
+
+/* ---------- AI 出题 ---------- */
+.ai-card { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.ai-select { width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border: 0; border-radius: var(--r-sm); background: var(--fill-2); color: inherit; }
+.ai-focus { width: 100%; resize: vertical; font: inherit; }
+.ai-input { font-size: 16px; font-weight: 500; }
+.ai-status { margin: 14px 0; }
+.ai-result, .ai-error { display: flex; flex-direction: column; gap: 10px; }
+.ai-error { color: var(--red); }
+.ai-result ul { margin: 6px 0 0; padding-left: 18px; }
+.row-actions { display: inline-flex; gap: 6px; align-items: center; }
+.ok-ico { color: var(--green); vertical-align: -3px; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--fill-2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-test-status { padding: 4px 16px 10px; margin: 0; }
+.ai-test-status:empty { display: none; }
+.ai-ready { display: flex; gap: 8px; align-items: center; margin: 0; }

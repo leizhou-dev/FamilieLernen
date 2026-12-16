@@ -309,7 +309,7 @@ export async function renderPlay(root, courseId, unitId, activityId, query) {
   if (start >= activity.items.length) start = 0;
 
   const entries = activity.items.map((item) => ({ item, activity, courseId, unitId }));
-  const unitHref = `#/s/${courseId}/unit/${unitId}`;
+  const unitHref = unit.ai ? `#/ai/${courseId}` : `#/s/${courseId}/unit/${unitId}`;
   const ready = unit.activities.filter(hasItems);
   const nextAct = ready[ready.indexOf(activity) + 1];
 

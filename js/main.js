@@ -10,6 +10,7 @@ import { renderSettings } from './views/settings.js';
 import { renderNewProfile } from './views/profile-new.js';
 import { renderMatheHome, renderMatheSkill, renderMathePlay } from './views/mathe.js';
 import { avatarButton } from './views/common.js';
+import { renderAi } from './views/ai.js';
 import * as vault from './vault.js';
 
 const ROUTES = [
@@ -20,6 +21,7 @@ const ROUTES = [
   [/^\/s\/([\w-]+)\/stage\/([\w-]+)$/, 'courses', renderStage],
   [/^\/s\/([\w-]+)\/unit\/([\w-]+)$/, 'courses', renderUnit],
   [/^\/play\/([\w-]+)\/([\w-]+)\/([\w-]+)$/, 'courses', renderPlay, true],
+  [/^\/ai\/([\w-]+)$/, 'courses', renderAi],
   [/^\/review$/, 'review', renderReview],
   [/^\/review\/(wrong|fav)$/, 'review', renderReviewPlay, true],
   [/^\/mathe$/, 'courses', renderMatheHome],
